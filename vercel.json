@@ -51,6 +51,14 @@
       "dest": "/client/dsac-logo.png"
     },
     {
+      "src": "/dsac-logo-transparent.png",
+      "dest": "/client/dsac-logo-transparent.png"
+    },
+    {
+      "src": "/opengraph.jpg",
+      "dest": "/client/opengraph.jpg"
+    },
+    {
       "src": "/(.*)",
       "dest": "/client/index.html"
     }
