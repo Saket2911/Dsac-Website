@@ -483,15 +483,15 @@ export default function Admin() {
                               <span>{q.solvedUsers?.length || 0} solvers</span>
                             </div>
                           </div>
-                          <a
-                            href={q.problemLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <Button variant="ghost" size="sm">
+                          <Button asChild variant="ghost" size="sm">
+                            <a
+                              href={q.problemLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
                               Open
-                            </Button>
-                          </a>
+                            </a>
+                          </Button>
                         </div>
                       ))}
                     </div>

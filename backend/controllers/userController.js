@@ -43,8 +43,16 @@ export const updateProfile = async (req, res) => {
       hackerrankId,
     } = req.body;
     const user = req.user;
-    if (name !== undefined) user.name = name.trim();
-    if (college !== undefined) user.college = college.trim();
+    if (name !== undefined) {
+      const cleanName = String(name).trim();
+      if (cleanName.length < 2) {
+        return res
+          .status(400)
+          .json({ message: "Name must be at least 2 characters long" });
+      }
+      user.name = cleanName;
+    }
+    if (college !== undefined) user.college = String(college).trim();
     user.platformIds = {
       leetcodeId: leetcodeId ?? user.platformIds.leetcodeId,
       codeforcesId: codeforcesId ?? user.platformIds.codeforcesId,
@@ -199,7 +207,7 @@ export const getPublicProfile = async (req, res) => {
         ),
       },
     }).select(
-      "name email college xp level platformIds profileImage statsCache role createdAt",
+      "name college xp level platformIds profileImage statsCache role createdAt",
     );
     if (!user) {
       return res.status(404).json({ message: "User not found" });

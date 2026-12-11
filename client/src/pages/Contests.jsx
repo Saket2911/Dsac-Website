@@ -65,6 +65,7 @@ export default function Contests() {
   const [past, setPast] = useState([]);
   const [memberCount, setMemberCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   useEffect(() => {
     Promise.all([
       fetch(`${API_BASE}/contests`).then((r) => r.json()),
@@ -76,7 +77,9 @@ export default function Contests() {
         setPast(contestData.past || []);
         setMemberCount(memberData.memberCount || 0);
       })
-      .catch(() => {})
+      .catch(() =>
+        setError("Could not load contests from the platforms. Try again later."),
+      )
       .finally(() => setLoading(false));
   }, []);
   if (loading) {
@@ -286,8 +289,18 @@ export default function Contests() {
         </div>
       )}
 
+      {/* Error state */}
+      {error && (
+        <div className="text-center py-6 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-xl">
+          {error}
+        </div>
+      )}
+
       {/* Empty state */}
-      {upcoming.length === 0 && active.length === 0 && past.length === 0 && (
+      {!error &&
+        upcoming.length === 0 &&
+        active.length === 0 &&
+        past.length === 0 && (
         <div className="text-center py-16">
           <AlertCircle className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
           <h3 className="text-xl font-semibold">No contests available</h3>

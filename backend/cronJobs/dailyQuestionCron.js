@@ -166,9 +166,6 @@ export function startDailyQuestionJob() {
     await generateDailyQuestion();
   });
   console.log("📅 Daily question cron job scheduled (midnight IST)");
-
-  // Also generate immediately if none exists for today
-  generateDailyQuestion().catch((err) =>
-    console.error("Error generating initial daily question:", err),
-  );
+  // The API generates today's question on demand, so we do not call the
+  // generator here. This avoids a database query before the server connects.
 }

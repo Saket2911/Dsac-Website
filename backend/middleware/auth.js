@@ -1,30 +1,36 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { getJwtSecret } from "../utils/jwt.js";
+
 const auth = async (req, res, next) => {
   try {
     const authHeader = req.header("Authorization");
-    if (!authHeader) {
-      res.status(401).json({
-        message: "No authentication token, access denied",
-      });
-      return;
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res
+        .status(401)
+        .json({ message: "No authentication token, access denied" });
     }
-    const token = authHeader.replace("Bearer ", "");
-    const jwtSecret = process.env.JWT_SECRET || "dsac_default_secret";
-    const decoded = jwt.verify(token, jwtSecret);
+
+    const token = authHeader.slice("Bearer ".length).trim();
+    if (!token) {
+      return res
+        .status(401)
+        .json({ message: "No authentication token, access denied" });
+    }
+
+    const decoded = jwt.verify(token, getJwtSecret());
     const user = await User.findById(decoded.userId);
     if (!user) {
-      res.status(401).json({
-        message: "Token is valid but user not found",
-      });
-      return;
+      return res
+        .status(401)
+        .json({ message: "Token is valid but user not found" });
     }
+
     req.user = user;
     next();
-  } catch (error) {
-    res.status(401).json({
-      message: "Token is not valid",
-    });
+  } catch {
+    res.status(401).json({ message: "Token is not valid" });
   }
 };
+
 export default auth;

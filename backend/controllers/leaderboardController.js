@@ -4,7 +4,7 @@ import DailyQuestion from "../models/DailyQuestion.js";
 export const getXpLeaderboard = async (_req, res) => {
   try {
     const users = await User.find()
-      .select("name email xp level college platformIds statsCache profileImage")
+      .select("name xp level college platformIds statsCache profileImage")
       .sort({
         xp: -1,
       })
@@ -12,7 +12,7 @@ export const getXpLeaderboard = async (_req, res) => {
     const leaderboard = users.map((user, index) => ({
       rank: index + 1,
       name: user.name,
-      email: user.email,
+      id: user._id,
       xp: user.xp,
       level: user.level,
       college: user.college,
@@ -33,7 +33,7 @@ export const getDailyLeaderboard = async (_req, res) => {
   try {
     // Fetch all users (no DB-level sort on array field — array length sort must happen in JS)
     const users = await User.find().select(
-      "name email xp level solvedDailyQuestions profileImage",
+      "name xp level solvedDailyQuestions profileImage",
     );
     const leaderboard = users
       .sort(
@@ -43,7 +43,7 @@ export const getDailyLeaderboard = async (_req, res) => {
       .map((user, index) => ({
         rank: index + 1,
         name: user.name,
-        email: user.email,
+        id: user._id,
         xp: user.xp,
         level: user.level,
         profileImage: user.profileImage || "",
@@ -63,7 +63,7 @@ export const getContestLeaderboard = async (_req, res) => {
   try {
     // Fetch all users (no DB-level sort on array field — array length sort must happen in JS)
     const users = await User.find().select(
-      "name email xp level contestsParticipated profileImage",
+      "name xp level contestsParticipated profileImage",
     );
     const leaderboard = users
       .sort(
@@ -73,7 +73,7 @@ export const getContestLeaderboard = async (_req, res) => {
       .map((user, index) => ({
         rank: index + 1,
         name: user.name,
-        email: user.email,
+        id: user._id,
         xp: user.xp,
         level: user.level,
         profileImage: user.profileImage || "",
@@ -97,7 +97,7 @@ export const getContestLeaderboard = async (_req, res) => {
 export const getPlatformLeaderboard = async (_req, res) => {
   try {
     const users = await User.find().select(
-      "name email xp level college platformIds statsCache profileImage",
+      "name xp level college platformIds statsCache profileImage",
     );
     const leaderboard = users
       .map((user) => {
@@ -107,7 +107,7 @@ export const getPlatformLeaderboard = async (_req, res) => {
         const total = lc + cf + cc;
         return {
           name: user.name,
-          email: user.email,
+          id: user._id,
           xp: user.xp,
           level: user.level,
           college: user.college || "",
@@ -175,7 +175,7 @@ export const getLiveContestRankings = async (_req, res) => {
         },
       ],
     })
-      .populate("leaderboard.userId", "name email profileImage")
+      .populate("leaderboard.userId", "name profileImage")
       .sort({
         startTime: -1,
       });
@@ -199,7 +199,7 @@ export const getLiveContestRankings = async (_req, res) => {
             username: entry.username || entry.userId?.name || "User",
             score: entry.score,
             profileImage: entry.userId?.profileImage || "",
-            email: entry.userId?.email || "",
+            id: entry.userId?._id || "",
           })),
       };
     });
@@ -242,7 +242,7 @@ export const getDailyQuestionTracker = async (_req, res) => {
 
     // Get all registered users to show who solved and who didn't
     const allUsers = await User.find()
-      .select("name email platformIds profileImage")
+      .select("name platformIds profileImage")
       .limit(100);
     const solvedSet = new Set(
       question.solvedEntries.map((e) => e.userId.toString()),
@@ -264,7 +264,7 @@ export const getDailyQuestionTracker = async (_req, res) => {
       const solvedAt = solvedAtMap.get(uid) || null;
       return {
         name: user.name,
-        email: user.email,
+        id: user._id,
         profileImage: user.profileImage || "",
         solved,
         solvedAt,

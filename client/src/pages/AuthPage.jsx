@@ -10,6 +10,7 @@ import {
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { Link } from "wouter";
 import { useAuth } from "../hooks/useAuth";
 import { Code2, Eye, EyeOff, Loader2 } from "lucide-react";
 
@@ -23,6 +24,7 @@ export default function AuthPage() {
   // Form fields
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
   const [college, setCollege] = useState("");
   const [leetcodeId, setLeetcodeId] = useState("");
@@ -40,6 +42,16 @@ export default function AuthPage() {
       } else {
         if (!name.trim()) {
           setError("Name is required");
+          setIsLoading(false);
+          return;
+        }
+        if (password.length < 6) {
+          setError("Password must be at least 6 characters long");
+          setIsLoading(false);
+          return;
+        }
+        if (password !== confirmPassword) {
+          setError("Passwords do not match");
           setIsLoading(false);
           return;
         }
@@ -168,6 +180,21 @@ export default function AuthPage() {
               </div>
 
               {mode === "signup" && (
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirm Password</Label>
+                  <Input
+                    id="confirmPassword"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password again"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    minLength={6}
+                  />
+                </div>
+              )}
+
+              {mode === "signup" && (
                 <div className="space-y-3 pt-2 border-t border-border/40">
                   <p className="text-sm font-medium text-muted-foreground">
                     Platform IDs{" "}
@@ -253,6 +280,7 @@ export default function AuthPage() {
               <button
                 onClick={() => {
                   setMode(mode === "login" ? "signup" : "login");
+                  setConfirmPassword("");
                   setError("");
                 }}
                 className="text-primary hover:underline font-medium"
@@ -263,9 +291,17 @@ export default function AuthPage() {
           </CardContent>
         </Card>
 
-        <p className="text-center text-xs text-muted-foreground mt-6">
-          Vasavi College of Engineering &bull; DSAC Platform
-        </p>
+        <div className="text-center mt-6 space-y-2">
+          <Link
+            href="/"
+            className="text-xs text-muted-foreground hover:text-primary transition-colors"
+          >
+            &larr; Back to home
+          </Link>
+          <p className="text-center text-xs text-muted-foreground">
+            Vasavi College of Engineering &bull; DSAC Platform
+          </p>
+        </div>
       </div>
     </div>
   );

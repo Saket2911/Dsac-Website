@@ -1,6 +1,6 @@
 import React from "react";
 import { useState, useEffect } from "react";
-import { useRoute } from "wouter";
+import { Link, useRoute } from "wouter";
 import {
   Card,
   CardContent,
@@ -29,6 +29,7 @@ export default function Profile() {
   const isPublicView = !!params?.username;
   const [publicUser, setPublicUser] = useState(null);
   const [loadingPublic, setLoadingPublic] = useState(false);
+  const [publicError, setPublicError] = useState("");
   const [previewImage, setPreviewImage] = useState(null);
 
   const [stats, setStats] = useState({});
@@ -57,12 +58,17 @@ export default function Profile() {
   useEffect(() => {
     if (isPublicView && params.username) {
       setLoadingPublic(true);
+      setPublicError("");
       fetch(`${API_BASE}/user/public/${encodeURIComponent(params.username)}`)
-        .then((res) => res.json())
-        .then((data) => {
+        .then(async (res) => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            setPublicError(data.message || "User not found");
+            return;
+          }
           if (data.user) setPublicUser(data.user);
         })
-        .catch(() => {})
+        .catch(() => setPublicError("Could not load this profile"))
         .finally(() => setLoadingPublic(false));
     }
   }, [isPublicView, params?.username]);
@@ -221,6 +227,21 @@ export default function Profile() {
 
   const displayUser = isPublicView ? publicUser : user;
   if (!displayUser) {
+    if (isPublicView) {
+      return (
+        <div className="py-20 text-center">
+          <h2 className="text-2xl font-bold text-foreground mb-2">
+            {publicError || "User not found"}
+          </h2>
+          <p className="text-muted-foreground mb-6">
+            This profile does not exist or the name has changed.
+          </p>
+          <Button asChild variant="outline">
+            <Link href="/leaderboard">Back to Leaderboard</Link>
+          </Button>
+        </div>
+      );
+    }
     return (
       <div className="py-10 flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -235,7 +256,9 @@ export default function Profile() {
     .join("")
     .toUpperCase()
     .slice(0, 2);
-  const xpInLevel = displayUser.xp % 100;
+  const displayXp = Number(displayUser.xp) || 0;
+  const displayLevel = Number(displayUser.level) || 1;
+  const xpInLevel = displayXp % 100;
   const xpProgress = xpInLevel;
   const profileImageUrl = previewImage
     ? previewImage
@@ -290,9 +313,13 @@ export default function Profile() {
               {displayUser.name}
             </h1>
             <p className="text-muted-foreground font-medium flex items-center gap-2">
-              {displayUser.college || "No college set"}{" "}
-              <span className="w-1.5 h-1.5 rounded-full bg-border"></span>{" "}
-              {displayUser.email}
+              {displayUser.college || "No college set"}
+              {!isPublicView && displayUser.email && (
+                <>
+                  <span className="w-1.5 h-1.5 rounded-full bg-border"></span>{" "}
+                  {displayUser.email}
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -316,7 +343,8 @@ export default function Profile() {
           {displayUser.name}
         </h1>
         <p className="text-muted-foreground text-sm">
-          {displayUser.college || "No college set"} &bull; {displayUser.email}
+          {displayUser.college || "No college set"}
+          {!isPublicView && displayUser.email ? ` • ${displayUser.email}` : ""}
         </p>
       </div>
 
@@ -329,10 +357,10 @@ export default function Profile() {
                 <div>
                   <div className="flex justify-between items-end mb-2">
                     <span className="font-serif font-bold text-lg">
-                      Level {displayUser.level}
+                      Level {displayLevel}
                     </span>
                     <span className="text-sm font-bold text-primary">
-                      {displayUser.xp} XP
+                      {displayXp} XP
                     </span>
                   </div>
                   <Progress
@@ -347,7 +375,7 @@ export default function Profile() {
                 <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border/40">
                   <div className="text-center p-3 bg-card/50 rounded-xl border border-border/30">
                     <div className="text-2xl font-bold text-foreground mb-1">
-                      Lvl {displayUser.level}
+                      Lvl {displayLevel}
                     </div>
                     <div className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
                       Level
@@ -355,7 +383,7 @@ export default function Profile() {
                   </div>
                   <div className="text-center p-3 bg-card/50 rounded-xl border border-border/30">
                     <div className="text-2xl font-bold text-primary flex items-center justify-center gap-1">
-                      {displayUser.xp}
+                      {displayXp}
                     </div>
                     <div className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
                       Total XP
@@ -488,31 +516,31 @@ export default function Profile() {
                       name: "First Blood",
                       icon: "🩸",
                       desc: "Solved first daily question",
-                      unlocked: displayUser.xp >= 10,
+                      unlocked: displayXp >= 10,
                     },
                     {
                       name: "Rising Star",
                       icon: "⭐",
                       desc: "Reached Level 5",
-                      unlocked: displayUser.level >= 5,
+                      unlocked: displayLevel >= 5,
                     },
                     {
                       name: "Dedicated",
                       icon: "🔥",
                       desc: "Earned 500 XP",
-                      unlocked: displayUser.xp >= 500,
+                      unlocked: displayXp >= 500,
                     },
                     {
                       name: "Veteran",
                       icon: "🏆",
                       desc: "Reached Level 10",
-                      unlocked: displayUser.level >= 10,
+                      unlocked: displayLevel >= 10,
                     },
                     {
                       name: "Expert",
                       icon: "💎",
                       desc: "Earned 1000 XP",
-                      unlocked: displayUser.xp >= 1000,
+                      unlocked: displayXp >= 1000,
                     },
                   ].map((badge, i) => (
                     <div

@@ -21,8 +21,8 @@ import {
   Star,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
-// const API_BASE = "http://localhost:3001";
 import API_BASE from "../config/api.js";
+import { sanitizeHtml } from "../lib/utils";
 export default function DailyQuestion() {
   const { user, token, updateUser } = useAuth();
   const [question, setQuestion] = useState(null);
@@ -394,7 +394,7 @@ export default function DailyQuestion() {
                                            [&_table]:border-collapse [&_table]:w-full [&_th]:border [&_th]:border-border [&_th]:px-3 [&_th]:py-2 [&_th]:bg-muted/30
                                            [&_td]:border [&_td]:border-border [&_td]:px-3 [&_td]:py-2"
                 dangerouslySetInnerHTML={{
-                  __html: question.description,
+                  __html: sanitizeHtml(question.description),
                 }}
               />
 
@@ -505,13 +505,13 @@ export default function DailyQuestion() {
           </Card>
 
           {/* Hints */}
-          {question.hints.length > 0 && (
+          {(question.hints?.length || 0) > 0 && (
             <Card className="border-border/50 shadow-sm">
               <CardHeader className="pb-3 border-b border-border/40">
                 <CardTitle className="text-base font-serif">Hints</CardTitle>
               </CardHeader>
               <CardContent className="pt-4 space-y-3">
-                {question.hints.map((hint, i) => (
+                {(question.hints || []).map((hint, i) => (
                   <details key={i} className="group">
                     <summary className="flex items-center gap-2.5 cursor-pointer select-none bg-primary/5 border border-primary/20 rounded-lg p-3 hover:bg-primary/10 transition-colors">
                       <Lightbulb className="w-4 h-4 text-primary shrink-0" />
@@ -522,7 +522,7 @@ export default function DailyQuestion() {
                     <div
                       className="mt-2 px-3 pb-2 text-xs text-muted-foreground leading-relaxed"
                       dangerouslySetInnerHTML={{
-                        __html: hint,
+                        __html: sanitizeHtml(hint),
                       }}
                     />
                   </details>
@@ -532,7 +532,7 @@ export default function DailyQuestion() {
           )}
 
           {/* Topic Tags */}
-          {question.topicTags.length > 0 && (
+          {(question.topicTags?.length || 0) > 0 && (
             <Card className="border-border/50 shadow-sm">
               <CardContent className="pt-5 pb-5">
                 <h4 className="text-xs font-bold text-foreground mb-3">

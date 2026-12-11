@@ -86,9 +86,12 @@ export const submitDailyQuestion = async (req, res) => {
       return;
     }
 
-    // Check if already solved
+    // Check if already solved (compare ObjectId values, not references)
     const userId = user._id;
-    if (question.solvedUsers.includes(userId)) {
+    const alreadySolved = question.solvedUsers.some((id) =>
+      id.equals(userId),
+    );
+    if (alreadySolved) {
       res.status(400).json({
         message: "You have already solved this question",
       });
@@ -174,8 +177,11 @@ export const checkSolvedStatus = async (req, res) => {
       return;
     }
 
-    // Already marked as solved in our DB
-    if (question.solvedUsers.includes(userId)) {
+    // Already marked as solved in our DB (compare ObjectId values)
+    const alreadySolved = question.solvedUsers.some((id) =>
+      id.equals(userId),
+    );
+    if (alreadySolved) {
       res.json({
         solved: true,
         alreadyAwarded: true,

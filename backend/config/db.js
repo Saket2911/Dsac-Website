@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
-// In serverless environments, we want to cache the DB connection
-// across invocations to prevent creating a new pool for every request.
+// In serverless environments, we cache the DB connection across invocations
+// to prevent creating a new pool for every request.
 let cached = global.mongoose;
 
 if (!cached) {
@@ -14,9 +14,17 @@ const connectDB = async () => {
   }
 
   if (!cached.promise) {
-    const uri = process.env.MONGODB_URI || "mongodb://localhost:27017/dsac";
+    const uri = process.env.MONGODB_URI;
 
-    // Fail fast in serverless environments rather than retrying for 20-30s
+    if (!uri) {
+      if (process.env.NODE_ENV === "production") {
+        throw new Error("MONGODB_URI is not set");
+      }
+      console.warn(
+        "⚠️  MONGODB_URI is not set. Using local MongoDB at mongodb://localhost:27017/dsac",
+      );
+    }
+
     const opts = {
       bufferCommands: false,
       serverSelectionTimeoutMS: 5000,
@@ -24,10 +32,10 @@ const connectDB = async () => {
 
     console.log("Connecting to MongoDB...");
     cached.promise = mongoose
-      .connect(uri, opts)
-      .then((mongoose) => {
+      .connect(uri || "mongodb://localhost:27017/dsac", opts)
+      .then((mongooseInstance) => {
         console.log("✅ MongoDB connected successfully");
-        return mongoose;
+        return mongooseInstance;
       })
       .catch((err) => {
         console.error("❌ MongoDB connection failed:", err.message);
@@ -46,6 +54,4 @@ const connectDB = async () => {
   return cached.conn;
 };
 
-// Exporting dummy isConnected for backwards compatibility if needed
-export const isConnected = true;
 export default connectDB;

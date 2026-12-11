@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Card,
   CardContent,
@@ -12,14 +12,14 @@ import {
   MapPin,
   Clock,
   Users,
-  ExternalLink,
   Trophy,
   Sparkles,
   Play,
   History,
+  CheckCircle2,
 } from "lucide-react";
 import { Calendar } from "../components/ui/calendar";
-import { useState } from "react";
+
 const tabs = [
   {
     key: "flagship",
@@ -42,29 +42,30 @@ const tabs = [
     icon: <History className="w-4 h-4" />,
   },
 ];
+
 const eventsByCategory = {
   flagship: [
     {
       id: 101,
       title: "Codezee – The Ultimate Coding Challenge",
-      date: "Mar 22, 2026",
+      date: "2027-03-20",
       time: "10:00 AM - 5:00 PM",
       location: "Main Auditorium",
       type: "Flagship Event",
       attendees: 200,
       description:
-        "Codezee is DSAC's flagship coding competition exclusively for second-year students. It provides a platform to test and strengthen their understanding of data structures, algorithms, and problem-solving skills. With thoughtfully curated challenges, Codezee encourages logical thinking, time management, and competitive spirit. The event helps students gain confidence and prepares them for advanced coding contests, internships, and placements.",
+        "Codezee is DSAC's flagship coding competition for second-year students. It tests data structures, algorithms, and problem-solving skills with curated challenges.",
     },
     {
       id: 102,
       title: "Tech Savishkaar – National Level Hackathon",
-      date: "Apr 12, 2026",
+      date: "2027-04-10",
       time: "9:00 AM - 9:00 PM",
       location: "Innovation Hub / Virtual",
       type: "National Level",
       attendees: 500,
       description:
-        "Tech Savishkaar is DSAC's premier national-level hackathon that brings together innovative minds from across the country. Participants collaborate in teams to build impactful solutions to real-world problems within a limited timeframe. The event promotes creativity, teamwork, and rapid problem-solving, while providing exposure to mentorship, industry insights, and competitive innovation.",
+        "Tech Savishkaar is DSAC's national-level hackathon. Teams build solutions to real problems in a limited time, with mentorship and industry insights.",
     },
   ],
   ongoing: [],
@@ -72,42 +73,50 @@ const eventsByCategory = {
     {
       id: 1,
       title: "Intro to System Design",
-      date: "Oct 15, 2023",
+      date: "2027-01-15",
       time: "4:00 PM - 6:00 PM",
       location: "Seminar Hall B / Virtual",
       type: "Workshop",
       attendees: 85,
       description:
         "Learn the fundamentals of designing scalable, distributed systems from industry experts.",
-      isRegistered: false,
     },
     {
       id: 2,
       title: "Hackathon Prep Session",
-      date: "Oct 18, 2023",
+      date: "2027-01-22",
       time: "5:30 PM - 7:30 PM",
       location: "Lab 304",
       type: "Meetup",
       attendees: 42,
       description:
         "Brainstorming and team formation for the upcoming state-level hackathon.",
-      isRegistered: true,
     },
     {
       id: 3,
       title: "Alumni AMA: Landing FAANG Internships",
-      date: "Oct 22, 2023",
+      date: "2027-02-05",
       time: "7:00 PM - 8:30 PM",
       location: "Virtual (Zoom)",
       type: "Talk",
       attendees: 156,
       description:
         "Q&A session with recent graduates who secured internships at top tech companies.",
-      isRegistered: false,
     },
   ],
   past: [],
 };
+
+const STORAGE_KEY = "dsac_event_rsvps";
+
+function loadRsvps() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
 const getBadgeStyle = (type) => {
   switch (type) {
     case "Flagship Event":
@@ -118,6 +127,7 @@ const getBadgeStyle = (type) => {
       return "bg-secondary/10 text-secondary";
   }
 };
+
 const getBadgeIcon = (type) => {
   switch (type) {
     case "Flagship Event":
@@ -129,48 +139,58 @@ const getBadgeIcon = (type) => {
   }
 };
 
-/* ── Shared Event Card ── */
-function EventCard({ event, isFlagship }) {
+const formatEventDate = (iso) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
+function EventCard({ event, isFlagship, isRegistered, onToggleRsvp }) {
+  const parts = formatEventDate(event.date).split(" ");
+  const weekday = parts[0].replace(",", "");
+  const month = parts[1];
+  const day = parts[2].replace(",", "");
+
   return (
     <Card
-      className={`border-border/50 shadow-sm transition-all duration-300 ${isFlagship ? "hover:shadow-lg hover:border-primary/30" : "hover:shadow-md"}`}
+      className={`border-border/50 shadow-sm transition-all duration-300 ${
+        isFlagship
+          ? "hover:shadow-lg hover:border-primary/30"
+          : "hover:shadow-md"
+      }`}
     >
       <CardContent className="p-0 flex flex-col md:flex-row">
-        {/* Date Column */}
         <div
-          className={`md:border-r border-b md:border-b-0 border-border/50 p-6 flex md:flex-col items-center justify-center gap-2 md:gap-0 md:min-w-[140px] shrink-0 ${isFlagship ? "bg-gradient-to-b from-amber-50 to-card/50 dark:from-amber-950/20 dark:to-card/50" : "bg-card/50"}`}
+          className={`md:border-r border-b md:border-b-0 border-border/50 p-6 flex md:flex-col items-center justify-center gap-2 md:gap-0 md:min-w-[140px] shrink-0 ${
+            isFlagship ? "bg-gradient-to-b from-amber-50 to-card/50" : "bg-card/50"
+          }`}
         >
           <span
-            className={`text-sm font-bold uppercase ${isFlagship ? "text-amber-600 dark:text-amber-400" : "text-primary"}`}
+            className={`text-sm font-bold uppercase ${
+              isFlagship ? "text-amber-600" : "text-primary"
+            }`}
           >
-            {event.date.split(",")[0].split(" ")[0]}
+            {month}
           </span>
           <span className="text-3xl md:text-4xl font-bold text-foreground">
-            {event.date.split(",")[0].split(" ")[1]}
+            {day}
           </span>
+          <span className="text-xs text-muted-foreground">{weekday}</span>
         </div>
 
-        {/* Content Column */}
         <div className="p-6 flex-1 flex flex-col">
-          <div className="flex justify-between items-start mb-2">
-            {isFlagship ? (
-              <Badge
-                className={`${getBadgeStyle(event.type)} mb-2 flex items-center`}
-              >
-                {getBadgeIcon(event.type)}
-                {event.type}
-              </Badge>
-            ) : (
-              <Badge
-                variant="secondary"
-                className="bg-secondary/10 text-secondary mb-2"
-              >
-                {event.type}
-              </Badge>
-            )}
-            {event.isRegistered && (
-              <Badge className="bg-green-100 text-green-800 hover:bg-green-100 border-none">
-                Registered
+          <div className="flex justify-between items-start gap-2 mb-2">
+            <Badge
+              className={`${getBadgeStyle(event.type)} mb-2 flex items-center`}
+            >
+              {getBadgeIcon(event.type)}
+              {event.type}
+            </Badge>
+            {isRegistered && (
+              <Badge className="bg-green-100 text-green-800 hover:bg-green-100 border-none gap-1">
+                <CheckCircle2 className="w-3 h-3" /> Registered
               </Badge>
             )}
           </div>
@@ -195,31 +215,27 @@ function EventCard({ event, isFlagship }) {
                 ? `${event.attendees}+ Expected`
                 : `${event.attendees} Attending`}
             </div>
+            <div className="flex items-center gap-2">
+              <CalendarIcon className="w-4 h-4 text-primary" />{" "}
+              {formatEventDate(event.date)}
+            </div>
           </div>
 
           <div className="flex gap-3 mt-auto">
-            {isFlagship ? (
-              <Button className="bg-primary hover:bg-secondary text-white">
-                Learn More
-              </Button>
-            ) : (
-              <Button
-                variant={event.isRegistered ? "outline" : "default"}
-                className={
-                  !event.isRegistered
-                    ? "bg-primary hover:bg-secondary text-white"
-                    : ""
-                }
-              >
-                {event.isRegistered ? "Cancel RSVP" : "RSVP Now"}
-              </Button>
-            )}
             <Button
-              variant="ghost"
-              size="icon"
-              className="border border-border"
+              variant={isRegistered ? "outline" : "default"}
+              className={
+                !isRegistered ? "bg-primary hover:bg-secondary text-white" : ""
+              }
+              onClick={onToggleRsvp}
             >
-              <ExternalLink className="w-4 h-4" />
+              {isRegistered
+                ? isFlagship
+                  ? "Cancel Registration"
+                  : "Cancel RSVP"
+                : isFlagship
+                  ? "Register Interest"
+                  : "RSVP Now"}
             </Button>
           </div>
         </div>
@@ -228,7 +244,6 @@ function EventCard({ event, isFlagship }) {
   );
 }
 
-/* ── Empty State ── */
 function EmptyState({ category }) {
   return (
     <Card className="border-border/50 border-dashed shadow-none">
@@ -246,18 +261,36 @@ function EmptyState({ category }) {
         <p className="text-muted-foreground text-sm max-w-xs">
           {category === "ongoing"
             ? "There are no events currently in progress. Check back soon!"
-            : "Past events will appear here once they've concluded."}
+            : "Past events will appear here once they have concluded."}
         </p>
       </CardContent>
     </Card>
   );
 }
 
-/* ── Main Component ── */
 export default function Events() {
   const [date, setDate] = useState(new Date());
   const [activeTab, setActiveTab] = useState("flagship");
+  const [rsvps, setRsvps] = useState(loadRsvps);
   const currentEvents = eventsByCategory[activeTab];
+
+  const toggleRsvp = (eventId) => {
+    setRsvps((prev) => {
+      const next = { ...prev, [eventId]: !prev[eventId] };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Storage can be unavailable in private mode.
+      }
+      return next;
+    });
+  };
+
+  const allEvents = Object.values(eventsByCategory).flat();
+  const eventDates = allEvents.map(
+    (event) => new Date(`${event.date}T00:00:00`),
+  );
+
   return (
     <div className="pt-6 pb-10 space-y-8 animate-in fade-in duration-500">
       <div>
@@ -269,8 +302,7 @@ export default function Events() {
         </p>
       </div>
 
-      {/* ── Tab Navigation ── */}
-      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+      <div className="flex gap-2 overflow-x-auto pb-1">
         {tabs.map((tab) => (
           <button
             key={tab.key}
@@ -278,14 +310,22 @@ export default function Events() {
             className={`
               flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium
               whitespace-nowrap transition-all duration-300 border
-              ${activeTab === tab.key ? "bg-primary text-white border-primary shadow-md shadow-primary/20" : "bg-card text-muted-foreground border-border/50 hover:bg-muted hover:text-foreground hover:border-border"}
+              ${
+                activeTab === tab.key
+                  ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
+                  : "bg-card text-muted-foreground border-border/50 hover:bg-muted hover:text-foreground hover:border-border"
+              }
             `}
           >
             {tab.icon}
             {tab.label}
             {eventsByCategory[tab.key].length > 0 && (
               <span
-                className={`ml-1 text-xs rounded-full px-1.5 py-0.5 ${activeTab === tab.key ? "bg-white/20 text-white" : "bg-muted-foreground/10 text-muted-foreground"}`}
+                className={`ml-1 text-xs rounded-full px-1.5 py-0.5 ${
+                  activeTab === tab.key
+                    ? "bg-white/20 text-white"
+                    : "bg-muted-foreground/10 text-muted-foreground"
+                }`}
               >
                 {eventsByCategory[tab.key].length}
               </span>
@@ -294,7 +334,6 @@ export default function Events() {
         ))}
       </div>
 
-      {/* ── Content Grid ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
           <div
@@ -307,6 +346,8 @@ export default function Events() {
                   key={event.id}
                   event={event}
                   isFlagship={activeTab === "flagship"}
+                  isRegistered={Boolean(rsvps[event.id])}
+                  onToggleRsvp={() => toggleRsvp(event.id)}
                 />
               ))
             ) : (
@@ -315,7 +356,6 @@ export default function Events() {
           </div>
         </div>
 
-        {/* ── Calendar Sidebar ── */}
         <div className="lg:col-span-1 space-y-6">
           <Card className="border-border/50 shadow-sm sticky top-24">
             <CardHeader>
@@ -327,13 +367,7 @@ export default function Events() {
                 selected={date}
                 onSelect={setDate}
                 className="rounded-md border-border/50"
-                modifiers={{
-                  event: [
-                    new Date(2023, 9, 15),
-                    new Date(2023, 9, 18),
-                    new Date(2023, 9, 22),
-                  ],
-                }}
+                modifiers={{ event: eventDates }}
                 modifiersStyles={{
                   event: {
                     fontWeight: "bold",

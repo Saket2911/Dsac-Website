@@ -70,12 +70,13 @@ export default function Leaderboard() {
     }
   };
   const getInitials = (name) =>
-    name
+    (name || "?")
       .split(" ")
+      .filter(Boolean)
       .map((n) => n[0])
       .join("")
       .toUpperCase()
-      .slice(0, 2);
+      .slice(0, 2) || "?";
   const formatTime = (dateStr) => {
     const date = new Date(dateStr);
     return date.toLocaleTimeString([], {
@@ -345,7 +346,7 @@ export default function Leaderboard() {
                                 </a>
                               </Link>
                             </div>
-                            {user && entry.email === user.email && (
+                            {user && entry.id === user._id && (
                               <Badge
                                 variant="outline"
                                 className="ml-2 bg-primary/10 text-primary border-primary/20 text-[10px]"
@@ -457,7 +458,7 @@ export default function Leaderboard() {
                           </a>
                         </Link>
                       </div>
-                      {user && entry.email === user.email && (
+                      {user && entry.id === user._id && (
                         <Badge
                           variant="outline"
                           className="ml-1 bg-primary/10 text-primary border-primary/20 text-[10px]"
@@ -723,7 +724,7 @@ export default function Leaderboard() {
                             </a>
                           </Link>
                         </div>
-                        {user && solver.email === user.email && (
+                        {user && solver.id === user._id && (
                           <Badge
                             variant="outline"
                             className="ml-1 bg-primary/10 text-primary border-primary/20 text-[10px]"
